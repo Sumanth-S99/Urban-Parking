@@ -1,0 +1,104 @@
+{% extends 'user/userbase.html' %}
+{% block title %}Analytics - Urban Parking Efficiency{% endblock %}
+{% block content %}
+
+<div class="container my-5">
+  <div class="bg-white shadow rounded p-4">
+    <h2 class="text-center mb-4">Prediction Analytics</h2>
+
+    {% if labels %}
+      <div class="row">
+        <div class="col-md-6">
+          <canvas id="barChart"></canvas>
+        </div>
+        <div class="col-md-6">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-info text-center">
+        No prediction data available yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  const labels = {{ labels|safe }};
+  const counts = {{ counts|safe }};
+
+  if (labels.length > 0) {
+    // Bar Chart
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Number of Predictions',
+          data: counts,
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.6)',   // High
+            'rgba(255, 206, 86, 0.6)',   // Medium
+            'rgba(75, 192, 192, 0.6)'    // Low
+          ],
+          borderColor: [
+            'rgba(255, 99, 132, 1)',
+            'rgba(255, 206, 86, 1)',
+            'rgba(75, 192, 192, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          title: {
+            display: true,
+            text: 'Predicted Occupancy Distribution (Bar Chart)'
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+
+    // Pie Chart
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctxPie, {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: counts,
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.6)',
+            'rgba(255, 206, 86, 0.6)',
+            'rgba(75, 192, 192, 0.6)'
+          ],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Predicted Occupancy Distribution (Pie Chart)'
+          }
+        }
+      }
+    });
+  }
+</script>
+
+{% endblock %}

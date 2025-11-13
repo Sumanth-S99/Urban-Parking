@@ -1,0 +1,66 @@
+{% extends 'user/userbase.html' %}
+{% block title %}My Prediction History - Urban Parking Efficiency{% endblock %}
+{% block content %}
+
+<div class="container my-5">
+  <div class="bg-white shadow rounded p-4">
+    <h2 class="text-center mb-4">My Prediction History</h2>
+
+    {% if predictions %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle text-center">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Hour</th>
+              <th>Day</th>
+              <th>Month</th>
+              <th>Capacity</th>
+              <th>Queue</th>
+              <th>Traffic</th>
+              <th>Special Day</th>
+              <th>System Code</th>
+              <th>Vehicle Type</th>
+              <th>Predicted Occupancy</th>
+              <th>Created At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in predictions %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ p.hour }}</td>
+                <td>{{ p.day_of_week }}</td>
+                <td>{{ p.month }}</td>
+                <td>{{ p.capacity }}</td>
+                <td>{{ p.queue_length }}</td>
+                <td>{{ p.traffic_condition_nearby }}</td>
+                <td>{{ p.is_special_day|yesno:"Yes,No" }}</td>
+                <td>{{ p.system_code_number }}</td>
+                <td>{{ p.vehicle_type }}</td>
+                <td>
+                  {% if p.predicted_occupancy == "High" %}
+                    <span class="badge bg-danger">{{ p.predicted_occupancy }}</span>
+                  {% elif p.predicted_occupancy == "Medium" %}
+                    <span class="badge bg-warning text-dark">{{ p.predicted_occupancy }}</span>
+                  {% elif p.predicted_occupancy == "Low" %}
+                    <span class="badge bg-success">{{ p.predicted_occupancy }}</span>
+                  {% else %}
+                    {{ p.predicted_occupancy }}
+                  {% endif %}
+                </td>
+                <td>{{ p.created_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info text-center">
+        No prediction history found yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
